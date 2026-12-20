@@ -1,1 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Banking Dashboard Prototype</title>
+  <style>
+    :root {
+      --bg-page: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --brand-navy: #003B70;
+      --brand-blue: #056DAE;
+      --brand-accent: #D9272E;
+      --text-main: #1A1F36;
+      --text-muted: #5A6577;
+      --border-light: #E2E8F0;
+      --success: #15803D;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    /* Top Navigation */
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .top-bar {
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--brand-navy);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--brand-accent);
+      border-radius: 50%;
+    }
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 1.25rem 0;
+      border-bottom: 3px solid transparent;
+    }
+
+    nav button.active,
+    nav button:hover {
+      color: var(--brand-navy);
+      border-bottom-color: var(--brand-blue);
+    }
+
+    .utility-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.875rem;
+      color: var(--brand-blue);
+      font-weight: 500;
+    }
+
+    .utility-links span {
+      cursor: pointer;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Dashboard Grid (70% / 30%) */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 7fr 3fr;
+      gap: 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--brand-navy);
+      margin-bottom: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .account-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--brand-blue);
+      cursor: pointer;
+    }
+
+    .account-num {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      background: #E0F2FE;
+      color: var(--brand-navy);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .balance-row {
+      display: flex;
+      gap: 3rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .balance-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .balance-amount {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .balance-secondary {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 1.25rem;
+      border-top: 1px solid var(--border-light);
+      padding-top: 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--brand-blue);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .btn-primary {
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.6rem 1.25rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      border: 1px solid var(--brand-blue);
+      padding: 0.6rem 1.25rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Sidebar Widgets */
+    .quick-links {
+      list-style: none;
+    }
+
+    .quick-links li {
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--brand-blue);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .quick-links li:last-child {
+      border-bottom: none;
+    }
+
+    .score-circle {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--brand-navy);
+      margin: 0.5rem 0;
+    }
+
+    /* Ledger Table */
+    .filter-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar input,
+    .filter-bar select,
+    .form-group input,
+    .form-group select {
+      padding: 0.6rem 0.85rem;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #FFFFFF;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.85rem;
+      background: #F8FAFC;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    td {
+      padding: 0.9rem 0.85rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .credit {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .debit {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* Transfer Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border-light);
+      background: #F8FAFC;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--brand-navy);
+      color: #FFFFFF;
+      border-color: var(--brand-navy);
+    }
+
+    @media (max-width: 850px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="top-bar">
+      <div class="logo">
+        <span>MetroBank</span>
+        <span class="logo-dot"></span>
+      </div>
+
+      <nav>
+        <button class="nav-btn active" onclick="switchView('accounts', this)">Accounts</button>
+        <button class="nav-btn" onclick="switchView('ledger', this)">Activity &amp; Ledger</button>
+        <button class="nav-btn" onclick="switchView('transfers', this)">Payments &amp; Transfers</button>
+      </nav>
+
+      <div class="utility-links">
+        <span>Messages (0)</span>
+        <span>Profile</span>
+        <span onclick="alert('Demo UI: Signed out')">Sign Off</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- VIEW 1: ACCOUNTS DASHBOARD -->
+    <section id="view-accounts" class="view active">
+      <div class="dashboard-grid">
+        
+        <!-- Left Column (70%) -->
+        <div>
+          <h2 class="section-title">Banking</h2>
+
+          <!-- Checking Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="account-name" onclick="switchView('ledger')">
+                Premier Checking <span class="account-num">(...4821)</span>
+              </div>
+              <span class="badge">Active</span>
+            </div>
+            <div class="balance-row">
+              <div>
+                <div class="balance-label">Available Balance</div>
+                <div class="balance-amount" id="checking-bal">$12,450.80</div>
+              </div>
+              <div>
+                <div class="balance-label">Current Balance</div>
+                <div class="balance-secondary">$12,450.80</div>
+              </div>
+            </div>
+            <div id="routing-box" style="display:none; background:#F8FAFC; padding:0.75rem; border-radius:6px; margin-bottom:1rem; font-size:0.85rem;">
+              <strong>Routing (ABA):</strong> 021000089 &nbsp;|&nbsp; <strong>Account Number:</strong> 9840014821
+            </div>
+            <div class="card-actions">
+              <button class="link-btn" onclick="switchView('ledger')">View Activity</button>
+              <button class="link-btn" onclick="switchView('transfers')">Transfer</button>
+              <button class="link-btn" onclick="toggleRouting()">Account &amp; Routing Numbers</button>
+            </div>
+          </div>
+
+          <!-- Savings Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="account-name">
+                Accelerate Savings <span class="account-num">(...9104)</span>
+              </div>
+              <span class="badge">APY 4.35%</span>
+            </div>
+            <div class="balance-row">
+              <div>
+                <div class="balance-label">Available Balance</div>
+                <div class="balance-amount" id="savings-bal">$34,200.00</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="link-btn" onclick="switchView('ledger')">View Activity</button>
+              <button class="link-btn" onclick="switchView('transfers')">Transfer</button>
+            </div>
+          </div>
+
+          <h2 class="section-title">Credit Cards</h2>
+
+          <!-- Credit Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="account-name">
+                Double Cash Rewards Card <span class="account-num">(...7390)</span>
+              </div>
+            </div>
+            <div class="balance-row" style="flex-wrap: wrap; gap: 2rem;">
+              <div>
+                <div class="balance-label">Current Balance</div>
+                <div class="balance-amount">$1,284.50</div>
+              </div>
+              <div>
+                <div class="balance-label">Available Credit</div>
+                <div class="balance-secondary">$13,715.50</div>
+              </div>
+              <div>
+                <div class="balance-label">Minimum Payment Due</div>
+                <div class="balance-secondary">$35.00</div>
+              </div>
+              <div>
+                <div class="balance-label">Payment Due Date</div>
+                <div class="balance-secondary">Jan 14, 2027</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn-primary" onclick="switchView('transfers')">Make a Payment</button>
+              <button class="btn-outline" onclick="alert('Statement PDF preview')">View Statements</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (30%) -->
+        <div>
+          <h2 class="section-title">Quick Tools</h2>
+          <div class="card">
+            <ul class="quick-links">
+              <li onclick="switchView('transfers')">Pay a Bill <span>&rsaquo;</span></li>
+              <li onclick="switchView('transfers')">Transfer Between Accounts <span>&rsaquo;</span></li>
+              <li onclick="switchView('transfers')">Instant Peer Transfer <span>&rsaquo;</span></li>
+              <li onclick="toggleLock(this)">Card Status: <strong id="lock-status">Unlocked</strong></li>
+              <li onclick="alert('Travel notice added')">Set Travel Notice <span>&rsaquo;</span></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="balance-label">Rewards Balance</div>
+            <div class="score-circle">48,920 pts</div>
+            <button class="link-btn" onclick="alert('Rewards catalog opened')">Redeem Points &rsaquo;</button>
+          </div>
+
+          <div class="card">
+            <div class="balance-label">Credit Score</div>
+            <div class="score-circle">782 <span style="font-size:1rem; color:var(--success);">Very Good</span></div>
+            <p style="font-size:0.8rem; color:var(--text-muted);">Updated Dec 15, 2026 &bull; Equifax Data</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACCOUNT ACTIVITY & LEDGER -->
+    <section id="view-ledger" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 style="color:var(--brand-navy);">Premier Checking (&bull;&bull;&bull;&bull; 4821)</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Available Balance: <strong>$12,450.80</strong></p>
+          </div>
+          <button class="btn-outline" onclick="alert('Downloading CSV...')">Download CSV</button>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="search-tx" placeholder="Search transactions..." onkeyup="filterTransactions()" />
+          <select id="type-tx" onchange="filterTransactions()">
+            <option value="all">All Transactions</option>
+            <option value="credit">Deposits (+)</option>
+            <option value="debit">Withdrawals (-)</option>
+          </select>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Running Balance</th>
+            </tr>
+          </thead>
+          <tbody id="tx-body">
+            <tr data-type="credit">
+              <td>Dec 20, 2026</td>
+              <td>DIRECT DEPOSIT - PAYROLL</td>
+              <td>Income</td>
+              <td class="credit">+$3,200.00</td>
+              <td>$12,450.80</td>
+            </tr>
+            <tr data-type="debit">
+              <td>Dec 18, 2026</td>
+              <td>ONLINE MARKETPLACE PURCHASE</td>
+              <td>Shopping</td>
+              <td class="debit">-$84.99</td>
+              <td>$9,250.80</td>
+            </tr>
+            <tr data-type="debit">
+              <td>Dec 15, 2026</td>
+              <td>PEER PAYMENT TO ALEX M.</td>
+              <td>Transfers</td>
+              <td class="debit">-$120.00</td>
+              <td>$9,335.79</td>
+            </tr>
+            <tr data-type="debit">
+              <td>Dec 12, 2026</td>
+              <td>CITY ELECTRIC UTILITY</td>
+              <td>Bills &amp; Utilities</td>
+              <td class="debit">-$142.30</td>
+              <td>$9,455.79</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PAYMENTS & TRANSFERS -->
+    <section id="view-transfers" class="view">
+      <div class="card" style="max-width:760px;">
+        <h2 style="color:var(--brand-navy); margin-bottom:1rem;">Move Money</h2>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="selectTransferTab('internal', this)">Account Transfer</button>
+          <button class="tab-btn" onclick="selectTransferTab('wire', this)">Domestic / International Wire</button>
+        </div>
+
+        <!-- Internal Transfer Form -->
+        <form id="form-internal" onsubmit="submitTransfer(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>From Account</label>
+              <select id="from-acct">
+                <option value="checking">Premier Checking (...4821) - $12,450.80</option>
+                <option value="savings">Accelerate Savings (...9104) - $34,200.00</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>To Account</label>
+              <select id="to-acct">
+                <option value="savings">Accelerate Savings (...9104)</option>
+                <option value="checking">Premier Checking (...4821)</option>
+                <option value="card">Double Cash Rewards Card (...7390)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount ($)</label>
+              <input type="number" id="tx-amount" step="0.01" min="1" placeholder="0.00" required />
+            </div>
+            <div class="form-group">
+              <label>Frequency</label>
+              <select>
+                <option>One-Time</option>
+                <option>Recurring Monthly</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Transfer Date</label>
+              <input type="date" value="2026-12-21" required />
+            </div>
+          </div>
+          <div style="margin-top:1.5rem;">
+            <button type="submit" class="btn-primary">Submit Transfer</button>
+          </div>
+        </form>
+
+        <!-- Wire Form -->
+        <form id="form-wire" style="display:none;" onsubmit="event.preventDefault(); alert('Demo Wire Submitted!');">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Wire Type</label>
+              <select>
+                <option>Domestic Wire (ABA Routing)</option>
+                <option>International Wire (SWIFT / BIC)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Recipient Full Name</label>
+              <input type="text" placeholder="Jane Doe" required />
+            </div>
+            <div class="form-group">
+              <label>Bank Name</label>
+              <input type="text" placeholder="Receiving Bank Name" required />
+            </div>
+            <div class="form-group">
+              <label>ABA Routing or SWIFT / BIC Code</label>
+              <input type="text" placeholder="e.g., 021000089 or CITIUS33" required />
+            </div>
+            <div class="form-group">
+              <label>Account Number / IBAN</label>
+              <input type="text" placeholder="Account Number" required />
+            </div>
+            <div class="form-group">
+              <label>Amount (USD)</label>
+              <input type="number" step="0.01" placeholder="0.00" required />
+            </div>
+          </div>
+          <div style="margin-top:1.5rem;">
+            <button type="submit" class="btn-primary">Review Wire Transfer</button>
+          </div>
+        </form>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let checkingBalance = 12450.80;
+    let savingsBalance = 34200.00;
+
+    function switchView(viewName, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+
+      if (btn) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+
+    function toggleRouting() {
+      const box = document.getElementById('routing-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function toggleLock() {
+      const el = document.getElementById('lock-status');
+      el.textContent = el.textContent === 'Unlocked' ? 'Locked' : 'Unlocked';
+      el.style.color = el.textContent === 'Locked' ? '#D9272E' : '#15803D';
+    }
+
+    function filterTransactions() {
+      const query = document.getElementById('search-tx').value.toLowerCase();
+      const type = document.getElementById('type-tx').value;
+      const rows = document.querySelectorAll('#tx-body tr');
+
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        const rowType = row.getAttribute('data-type');
+        const matchesQuery = text.includes(query);
+        const matchesType = type === 'all' || rowType === type;
+        row.style.display = (matchesQuery && matchesType) ? '' : 'none';
+      });
+    }
+
+    function selectTransferTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('form-internal').style.display = tab === 'internal' ? 'block' : 'none';
+      document.getElementById('form-wire').style.display = tab === 'wire' ? 'block' : 'none';
+    }
+
+    function submitTransfer(e) {
+      e.preventDefault();
+      const from = document.getElementById('from-acct').value;
+      const to = document.getElementById('to-acct').value;
+      const amt = parseFloat(document.getElementById('tx-amount').value);
+
+      if (from === to) {
+        alert('Please choose two different accounts.');
+        return;
+      }
+
+      if (from === 'checking' && amt <= checkingBalance) {
+        checkingBalance -= amt;
+        if (to === 'savings') savingsBalance += amt;
+      } else if (from === 'savings' && amt <= savingsBalance) {
+        savingsBalance -= amt;
+        if (to === 'checking') checkingBalance += amt;
+      } else {
+        alert('Insufficient funds for this demo transfer.');
+        return;
+      }
+
+      document.getElementById('checking-bal').textContent = '$' + checkingBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('savings-bal').textContent = '$' + savingsBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      alert('Transfer of $' + amt.toFixed(2) + ' completed!');
+      document.getElementById('tx-amount').value = '';
+      switchView('accounts', document.querySelector('.nav-btn'));
+    }
+  </script>
+</body>
+</html>
